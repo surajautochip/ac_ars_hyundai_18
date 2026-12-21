@@ -89,19 +89,27 @@ class ImLivechatChannel(models.Model):
     @api.model
     def get_livechat_info_using_token(self, token):
         _logger.info("Executing get_livechat_info_using_token...")
-        url_info = http.request.httprequest.full_path
-        events_id = self.env['calendar.event'].sudo().search([('token', '=', token)])
-        sale_order_id = self.env['sale.order'].sudo().search([('id', '=', events_id.res_id)])
-        live_stream = self.env['ac.ars.live.stream.token'].sudo().search([('token', '=', token)])
-        company_id = events_id.company_id
-        username = sale_order_id.partner_id.name
-        channel_id = self.env['im_livechat.channel'].sudo().search([('company_id', '=', company_id.id)]).id
-        info = {}          
-        info['available'] = len(self.browse(channel_id).get_available_users()) > 0
+        live_stream = self.env['ac.ars.live.stream.token'].sudo().search([('token', '=', token)], limit=1)
+        events_id = live_stream.event_id or live_stream.plan_event_id
+        sale_order_id = live_stream.sale_order_id
+        if not sale_order_id and events_id and events_id.res_id:
+            sale_order_id = self.env['sale.order'].sudo().browse(events_id.res_id).exists()
+        company_id = live_stream.company_id or (events_id.company_id if events_id else False)
+        username = (
+            (live_stream.partner_id.name if live_stream.partner_id else False)
+            or (sale_order_id.partner_id.name if sale_order_id and sale_order_id.partner_id else False)
+            or 'Customer'
+        )
+        channel = (
+            self.env['im_livechat.channel'].sudo().search([('company_id', '=', company_id.id)], limit=1)
+            if company_id else self.env['im_livechat.channel']
+        )
+        info = {}
+        info['available'] = bool(channel and len(channel.get_available_users()) > 0)
         server_url = self.env['ir.config_parameter'].sudo().get_param('web.base.url')
         info['server_url'] = server_url
-        if info['available'] and live_stream.state != 'invalid':
-            info['options'] = self.sudo().get_channel_infos(channel_id)
+        if info['available'] and live_stream and live_stream.state != 'invalid':
+            info['options'] = self.sudo().get_channel_infos(channel.id)
             info['options']["default_username"] = username
         return info
 

@@ -8,6 +8,15 @@ from odoo.tools import DEFAULT_SERVER_DATETIME_FORMAT
 
 _logger = logging.getLogger(__name__)
 
+try:
+    from odoo.addons.ars_cryptograph.models.models import _decrypt, _is_encrypted
+except ImportError:
+    def _is_encrypted(value):
+        return False
+
+    def _decrypt(value):
+        return value
+
 class AcArsCameraRecords(models.Model):
     _name = 'ac.ars.camera.records'
     _inherit = 'mail.thread'
@@ -65,7 +74,11 @@ class AcArsCameraRecords(models.Model):
         _logger.info("Executing start_call_ffmpeg_server...")
         # We handle this via requests in modern Odoo. 
         # In a fully modular ecosystem, resource.name logic might need an interface.
-        URL = f"http://{self.camera_id.server_location}/start?ip={self.camera_id.name}&port={self.camera_id.http_port}&uname={self.camera_id.user_name}&pwd={self.camera_id.password}&path={self.camera_id.dir_name}&name={self.camera_id.record_stream_file}"
+        cam = self.camera_id
+        cam_ip = _decrypt(cam.name) if cam.name and _is_encrypted(cam.name) else cam.name
+        cam_uname = _decrypt(cam.user_name) if cam.user_name and _is_encrypted(cam.user_name) else cam.user_name
+        cam_pwd = _decrypt(cam.password) if cam.password and _is_encrypted(cam.password) else cam.password
+        URL = f"http://{cam.server_location}/start?ip={cam_ip}&port={cam.http_port}&uname={cam_uname}&pwd={cam_pwd}&path={cam.dir_name}&name={cam.record_stream_file}"
         try:
             if self.camera_id.get_rtsp_url() and self.camera_id.rtsp_status == 'online':
                 response = requests.get(url=URL, params={'RTSP_URL': self.camera_id.get_rtsp_url()})

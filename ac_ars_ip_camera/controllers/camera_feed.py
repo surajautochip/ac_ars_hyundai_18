@@ -27,7 +27,7 @@ from odoo.http import request
 
 _logger = logging.getLogger(__name__)
 
-FFMPEG_FALLBACK = r"C:\Users\saiki\AppData\Local\Microsoft\WinGet\Links\ffmpeg.exe"
+FFMPEG_FALLBACK = "/usr/bin/ffmpeg"
 FIRST_FRAME_TIMEOUT = 15  # seconds to wait for the first frame before giving up
 
 SOI = b"\xff\xd8"  # JPEG start of image
