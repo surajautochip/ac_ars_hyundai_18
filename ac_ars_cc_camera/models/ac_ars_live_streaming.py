@@ -173,7 +173,7 @@ class AcArsLiveStreaming(models.Model):
         ip_address = self.company_id.server_ip or record.company_id.server_ip
         port = self.company_id.port or record.company_id.port
         dealer_code = self.company_id.dealer_code or record.company_id.dealer_code
-        database, user, password = "ARS", "admin", "autochip@505"
+        database, user, password = "hyu_db", "admin", "admin"
         stream_record = [record.name, str(record.date), record.cust_name, str(record.stream_start_time),
                          str(record.stream_end_time), record.state, record.vehicle_no, record.sms_status,
                          record.mail_status]

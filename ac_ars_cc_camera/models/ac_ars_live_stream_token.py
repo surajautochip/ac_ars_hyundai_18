@@ -580,9 +580,9 @@ class AcArsPlannerCalendarEvent(models.Model):
     def _get_php_camera_base_url(self):
         base = self.env['ir.config_parameter'].sudo().get_param(
             'ac_ars_cc_camera.php_camera_base_url',
-            'http://127.0.0.1:8086/camera',
+            'http://192.168.101.111:4500/camera',
         )
-        return (base or 'http://127.0.0.1:8086/camera').rstrip('/')
+        return (base or 'http://192.168.101.111:4500/camera').rstrip('/')
 
     def push_ccip(self, bay_obj):
         res = {}
