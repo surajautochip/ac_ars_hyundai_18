@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data>
+
+        <record id="hy_ls_base_menu_hide" model="res.groups">
+            <field name="name">Show base Menus</field>
+            <field name="users" eval="[(5, 0, 0)]"/>
+            <field name="comment">Show base menus for LS Users</field>
+        </record>
+
+
+  </data>
+</odoo>

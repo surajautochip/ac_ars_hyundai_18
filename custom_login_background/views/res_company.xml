@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_company_form" model="ir.ui.view">
+        <field name="name">res.company.form.inherit.account</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='vat']" position="before">
+                <label for="bg_image"/>
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <field name="bg_image" widget="image"/>
+                    </div>
+                </div>
+                <label for="bg_video"/>
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <field name="bg_video_filename" invisible="1"/>
+                        <field name="bg_video" filename="bg_video_filename"/>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <template id="custom_bg_image" name="Frontend Layout Image" inherit_id="web.frontend_layout">
+        <xpath expr="//div[@id='wrapwrap']" position="attributes">
+            <attribute name="t-attf-style">#{"background: #111;" if response_template in ['web.login', 'auth_signup.signup', 'auth_signup.reset_password'] else ''}</attribute>
+        </xpath>
+    </template>
+</odoo>

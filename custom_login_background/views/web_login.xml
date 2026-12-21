@@ -1,0 +1,475 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <template id="web_login_layout_inherit" inherit_id="web.login_layout" name="Web Login Layout Footer Hide">
+        <xpath expr="//div[hasclass('container')]" position="before">
+            <t t-set="login_comp" t-value="res_company or request.env.company or request.env['res.company'].sudo().search([('bg_video', '!=', False)], limit=1) or request.env['res.company'].sudo().search([('bg_image', '!=', False)], limit=1)"/>
+            <t t-if="login_comp and login_comp.bg_video">
+                <video autoplay="autoplay" muted="muted" playsinline="playsinline" id="login_bg_video">
+                    <source src="/dashboard/video" type="video/mp4"/>
+                </video>
+            </t>
+            <t t-elif="login_comp and login_comp.bg_image">
+                <img src="/dashboard" id="login_bg_image" alt="Background"/>
+            </t>
+            <!-- ═══ Hyundai Branding Overlay on video side ═══ -->
+            <div id="hyundai_brand_overlay">
+                <div class="hyundai-brand-container">
+                    <img src="/custom_login_background/static/src/img/hyundai_logo.svg?v=2"
+                         alt="HYUNDAI" class="hyundai-hero-logo"/>
+                    <p class="hyundai-hero-sub">Progress for Humanity</p>
+                </div>
+            </div>
+        </xpath>
+        <xpath expr="//div[hasclass('container')]" position="inside">
+            <style>
+                /* ══════════════════════════════════════════
+                   CINEMATIC ENTRANCE ANIMATIONS (Hardware Accelerated)
+                   ══════════════════════════════════════════ */
+                @keyframes heroEntrance {
+                    0% {
+                        opacity: 0;
+                        transform: translate3d(-24px, 20px, 0);
+                    }
+                    100% {
+                        opacity: 1;
+                        transform: translate3d(0, 0, 0);
+                    }
+                }
+
+                @keyframes logoReveal {
+                    0% {
+                        opacity: 0;
+                        transform: scale(0.90);
+                        filter: brightness(0) blur(6px);
+                    }
+                    100% {
+                        opacity: 1;
+                        transform: scale(1);
+                        filter: brightness(0) blur(0px);
+                    }
+                }
+
+                @keyframes subReveal {
+                    0% {
+                        opacity: 0;
+                        transform: translate3d(0, 14px, 0);
+                        letter-spacing: 0.18em;
+                    }
+                    100% {
+                        opacity: 1;
+                        transform: translate3d(0, 0, 0);
+                        letter-spacing: 0.08em;
+                    }
+                }
+
+                @keyframes panelSlideIn {
+                    0% {
+                        opacity: 0;
+                        transform: translate3d(60px, 0, 0);
+                    }
+                    100% {
+                        opacity: 1;
+                        transform: translate3d(0, 0, 0);
+                    }
+                }
+
+                @keyframes formElemFade {
+                    0% {
+                        opacity: 0;
+                        transform: translate3d(0, 16px, 0);
+                    }
+                    100% {
+                        opacity: 1;
+                        transform: translate3d(0, 0, 0);
+                    }
+                }
+
+                /* ══════════════════════════════════════════
+                   VIDEO OR IMAGE BACKGROUND
+                   ══════════════════════════════════════════ */
+                #login_bg_video,
+                #login_bg_image {
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100vw;
+                    height: 100vh;
+                    object-fit: cover;
+                    object-position: center center;
+                    z-index: 0;
+                    pointer-events: none;
+                    will-change: transform;
+                    transform: translateZ(0);
+                    backface-visibility: hidden;
+                }
+
+                /* ══════════════════════════════════════════
+                   HYUNDAI BRAND OVERLAY (left side, over video)
+                   Shifted slightly left (6.5vw) and 20% upwards (-18vh)
+                   ══════════════════════════════════════════ */
+                #hyundai_brand_overlay {
+                    position: fixed !important;
+                    top: 0 !important;
+                    left: 0 !important;
+                    width: calc(100vw - 460px) !important;
+                    height: 100vh !important;
+                    z-index: 10 !important;
+                    display: flex !important;
+                    flex-direction: column !important;
+                    justify-content: center !important;
+                    align-items: flex-start !important;
+                    padding-left: 6.5vw !important;
+                    box-sizing: border-box !important;
+                    pointer-events: none !important;
+                    background: none !important;
+                }
+
+                .hyundai-brand-container {
+                    display: flex !important;
+                    flex-direction: column !important;
+                    align-items: center !important;
+                    text-align: center !important;
+                    width: 360px !important;
+                    margin-top: -18vh !important;
+                    animation: heroEntrance 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both !important;
+                    will-change: transform, opacity !important;
+                }
+
+                /* Hyundai Logo enlarged to 150% (360px) */
+                .hyundai-hero-logo {
+                    width: 360px !important;
+                    height: auto !important;
+                    max-height: none !important;
+                    display: block !important;
+                    margin: -20px auto 8px auto !important;
+                    animation: logoReveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both !important;
+                    will-change: transform, opacity, filter !important;
+                }
+
+                /* Subtext proportioned to ~10% of logo */
+                .hyundai-hero-sub {
+                    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+                    font-size: 1.25rem !important;
+                    font-weight: 400 !important;
+                    letter-spacing: 0.08em !important;
+                    color: #000000 !important;
+                    text-transform: none !important;
+                    text-shadow: none !important;
+                    margin: 0 !important;
+                    padding: 0 !important;
+                    text-align: center !important;
+                    white-space: nowrap !important;
+                    display: block !important;
+                    animation: subReveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both !important;
+                    will-change: transform, opacity, letter-spacing !important;
+                }
+
+                /* ══════════════════════════════════════════
+                   CONTAINER RESET
+                   ══════════════════════════════════════════ */
+                .container.py-5 {
+                    position: relative;
+                    z-index: 1;
+                    padding: 0 !important;
+                    margin: 0 !important;
+                    max-width: 100% !important;
+                }
+
+                /* ══════════════════════════════════════════
+                   LOGIN PANEL — right-side glass card with smooth entrance
+                   ══════════════════════════════════════════ */
+                .card.o_database_list {
+                    position: fixed !important;
+                    top: 0 !important;
+                    right: 0 !important;
+                    bottom: 0 !important;
+                    height: 100vh !important;
+                    min-height: 100vh !important;
+                    width: 460px !important;
+                    max-width: 100% !important;
+                    margin: 0 !important;
+                    border-radius: 0 !important;
+                    border: none !important;
+                    border-left: 1px solid rgba(255, 255, 255, 0.5) !important;
+                    background: rgba(255, 255, 255, 0.60) !important;
+                    backdrop-filter: blur(3px) !important;
+                    -webkit-backdrop-filter: blur(3px) !important;
+                    box-shadow: -12px 0 48px rgba(0, 0, 0, 0.18) !important;
+                    z-index: 100 !important;
+                    overflow-y: auto !important;
+                    display: flex !important;
+                    flex-direction: column !important;
+                    justify-content: center !important;
+                    animation: panelSlideIn 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both !important;
+                    will-change: transform, opacity, backdrop-filter !important;
+                    backface-visibility: hidden;
+                }
+
+                /* ══════════════════════════════════════════
+                   CARD BODY AND STAGGERED REVEALS
+                   ══════════════════════════════════════════ */
+                .card.o_database_list .card-body {
+                    background: transparent !important;
+                    display: flex !important;
+                    flex-direction: column !important;
+                    justify-content: center !important;
+                    padding: 3rem 3rem !important;
+                    width: 100% !important;
+                    box-sizing: border-box !important;
+                }
+
+                /* Logo in login panel */
+                .card.o_database_list .card-body > img {
+                    display: block !important;
+                    margin: 0 auto 2.8rem auto !important;
+                    animation: formElemFade 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both !important;
+                    will-change: transform, opacity !important;
+                }
+
+                /* Form and inputs staggered */
+                .card.o_database_list .card-body form {
+                    animation: formElemFade 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.42s both !important;
+                    will-change: transform, opacity !important;
+                }
+
+                .card.o_database_list .card-body .text-center.mt-3 {
+                    animation: formElemFade 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both !important;
+                    will-change: transform, opacity !important;
+                    display: flex !important;
+                    flex-direction: column !important;
+                    align-items: center !important;
+                    gap: 0.4rem !important;
+                }
+
+                /* ══════════════════════════════════════════
+                   LABEL ROWS
+                   ══════════════════════════════════════════ */
+                .card.o_database_list .card-body .d-flex.justify-content-between,
+                .card.o_database_list .card-body .d-flex.align-items-center.justify-content-between {
+                    display: flex !important;
+                    align-items: baseline !important;
+                    justify-content: space-between !important;
+                    margin-bottom: 0.4rem !important;
+                }
+
+                /* Primary labels */
+                .card.o_database_list .card-body label,
+                .card.o_database_list .card-body .d-flex label {
+                    font-size: 0.70rem !important;
+                    font-weight: 700 !important;
+                    letter-spacing: 0.10em !important;
+                    text-transform: uppercase !important;
+                    color: #1a1a2e !important;
+                    margin-bottom: 0 !important;
+                    line-height: 1 !important;
+                }
+
+                /* Action links (Choose a user, Reset Password) */
+                .card.o_database_list .card-body .d-flex a,
+                .card.o_database_list .card-body label ~ a,
+                .card.o_database_list .card-body .d-flex.justify-content-between a {
+                    font-size: 0.72rem !important;
+                    font-weight: 500 !important;
+                    color: #4a6080 !important;
+                    text-decoration: none !important;
+                    letter-spacing: 0.01em !important;
+                    text-transform: none !important;
+                    border-bottom: 1px solid transparent !important;
+                    transition: color 0.15s, border-color 0.15s !important;
+                }
+                .card.o_database_list .card-body .d-flex a:hover,
+                .card.o_database_list .card-body .d-flex.justify-content-between a:hover {
+                    color: #002C5F !important;
+                    border-bottom-color: #002C5F !important;
+                }
+
+                /* ══════════════════════════════════════════
+                   FORM GROUPS SPACING
+                   ══════════════════════════════════════════ */
+                .card.o_database_list .card-body .mb-3,
+                .card.o_database_list .card-body .mb-2,
+                .card.o_database_list .card-body .form-group {
+                    margin-bottom: 1.25rem !important;
+                }
+
+                /* ══════════════════════════════════════════
+                   INPUT FIELDS
+                   ══════════════════════════════════════════ */
+                .card.o_database_list input.form-control {
+                    height: 48px !important;
+                    background: rgba(255, 255, 255, 0.90) !important;
+                    border: 1.5px solid rgba(0, 0, 0, 0.13) !important;
+                    border-radius: 7px !important;
+                    font-size: 0.95rem !important;
+                    color: #111 !important;
+                    padding: 0 14px !important;
+                    margin-top: 0.4rem !important;
+                    width: 100% !important;
+                    box-sizing: border-box !important;
+                    transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease !important;
+                }
+                .card.o_database_list input.form-control::placeholder {
+                    color: #aaa !important;
+                    font-size: 0.88rem !important;
+                }
+                .card.o_database_list input.form-control:focus {
+                    background: #fff !important;
+                    border-color: #002C5F !important;
+                    box-shadow: 0 0 0 3px rgba(0, 44, 95, 0.12) !important;
+                    outline: none !important;
+                }
+
+                /* ══════════════════════════════════════════
+                   LOG IN BUTTON
+                   ══════════════════════════════════════════ */
+                .card.o_database_list .card-body .btn-primary {
+                    display: block !important;
+                    width: 100% !important;
+                    height: 50px !important;
+                    background: #002C5F !important;
+                    border: none !important;
+                    border-radius: 7px !important;
+                    font-size: 0.95rem !important;
+                    font-weight: 700 !important;
+                    letter-spacing: 0.08em !important;
+                    text-transform: uppercase !important;
+                    color: #fff !important;
+                    margin-top: 1.4rem !important;
+                    cursor: pointer !important;
+                    transition: background 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease !important;
+                    box-shadow: 0 4px 14px rgba(5, 20, 31, 0.25) !important;
+                }
+                .card.o_database_list .card-body .btn-primary:hover {
+                    background: #1a3045 !important;
+                    box-shadow: 0 6px 18px rgba(5, 20, 31, 0.32) !important;
+                }
+                .card.o_database_list .card-body .btn-primary:active {
+                    background: #0a1e30 !important;
+                    transform: scale(0.985) !important;
+                    box-shadow: 0 2px 8px rgba(5, 20, 31, 0.2) !important;
+                }
+
+                /* ══════════════════════════════════════════
+                   BOTTOM HELPER LINKS
+                   ══════════════════════════════════════════ */
+                .card.o_database_list .card-body .btn-link,
+                .card.o_database_list .card-body .text-center a,
+                .card.o_database_list .card-body p a {
+                    display: inline-block !important;
+                    font-size: 0.80rem !important;
+                    font-weight: 500 !important;
+                    color: #5a6a7a !important;
+                    text-decoration: none !important;
+                    padding: 0.3rem 0 !important;
+                    border-bottom: 1px solid transparent !important;
+                    transition: color 0.15s, border-color 0.15s !important;
+                    background: none !important;
+                    border-left: none !important;
+                    border-right: none !important;
+                    border-top: none !important;
+                }
+                .card.o_database_list .card-body .btn-link:hover,
+                .card.o_database_list .card-body .text-center a:hover,
+                .card.o_database_list .card-body p a:hover {
+                    color: #002C5F !important;
+                    border-bottom-color: #002C5F !important;
+                }
+
+                /* ══════════════════════════════════════════
+                   HR
+                   ══════════════════════════════════════════ */
+                .card.o_database_list .card-body hr {
+                    border-color: rgba(0, 0, 0, 0.09) !important;
+                    margin: 1.4rem 0 !important;
+                }
+
+                /* ══════════════════════════════════════════
+                   MOBILE
+                   ══════════════════════════════════════════ */
+                @media (max-width: 576px) {
+                    #hyundai_brand_overlay {
+                        display: none !important;
+                    }
+                    #login_bg_video,
+                    #login_bg_image {
+                        width: 100vw !important;
+                    }
+                    .card.o_database_list {
+                        width: 100% !important;
+                        border-left: none !important;
+                        background: rgba(255, 255, 255, 0.88) !important;
+                    }
+                    .card.o_database_list .card-body {
+                        padding: 2rem 1.6rem !important;
+                    }
+                }
+            </style>
+
+            <!-- JS: Video 19s Auto-Replay (Plays 0 to 19s, then automatically replays from start) -->
+            <script type="text/javascript">
+                (function () {
+                    'use strict';
+                    function initVideo() {
+                        var v = document.getElementById('login_bg_video');
+                        if (!v) return;
+
+                        v.preload = 'auto';
+                        v.muted = true;
+                        v.playsInline = true;
+                        v.loop = false;
+
+                        var isReplaying = false;
+                        function replayFromStart() {
+                            if (isReplaying) return;
+                            isReplaying = true;
+                            try {
+                                v.currentTime = 0;
+                                var p = v.play();
+                                if (p) {
+                                    p.catch(function () {});
+                                }
+                            } catch (e) {}
+                            setTimeout(function () {
+                                isReplaying = false;
+                            }, 250);
+                        }
+
+                        // When reaching 19 seconds, automatically replay from the beginning
+                        v.addEventListener('timeupdate', function () {
+                            if (v.currentTime >= 19) {
+                                replayFromStart();
+                            }
+                        });
+
+                        // When video ends naturally, replay from the beginning
+                        v.addEventListener('ended', function () {
+                            replayFromStart();
+                        });
+
+                        // Start playback once ready
+                        v.addEventListener('canplay', function () {
+                            v.play().catch(function () {});
+                        }, { once: true });
+
+                        if (v.readyState >= 2) {
+                            v.play().catch(function () {});
+                        }
+                    }
+
+                    if (document.readyState === 'loading') {
+                        document.addEventListener('DOMContentLoaded', initVideo);
+                    } else {
+                        initVideo();
+                    }
+                })();
+            </script>
+        </xpath>
+        <xpath expr="//div[hasclass('card-body')]//img[1]" position="replace">
+            <img src="/custom_login_background/static/src/img/hyundai_logo.svg?v=2" alt="Hyundai Logo" style="max-height:110px; max-width: 100%; width:auto"/>
+        </xpath>
+        <xpath expr="//div[hasclass('text-center', 'small', 'mt-4', 'pt-3', 'border-top')]" position="replace">
+            <div class="text-center small mt-4 pt-3 login--footer" t-if="not disable_footer">
+            </div>
+        </xpath>
+    </template>
+</odoo>

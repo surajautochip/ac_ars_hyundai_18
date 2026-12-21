@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_ars_data_retention_list" model="ir.ui.view">
+            <field name="name">ars.data.retention.list</field>
+            <field name="model">ars.data.retention</field>
+            <field name="arch" type="xml">
+                <list string="Data Retention">
+                    <field name="name"/>
+                    <field name="model_id"/>
+                    <field name="age" string="Years"/>
+                    <field name="age_months"/>
+                    <field name="age_days"/>
+                    <field name="archive_record" widget="boolean_toggle"/>
+                    <field name="config_active" widget="boolean_toggle"/>
+                    <field name="last_run"/>
+                    <field name="last_processed_count"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_ars_data_retention_form" model="ir.ui.view">
+            <field name="name">ars.data.retention.form</field>
+            <field name="model">ars.data.retention</field>
+            <field name="arch" type="xml">
+                <form string="Data Retention">
+                    <header>
+                        <button name="action_run_retention" string="Run Now" type="object" class="oe_highlight"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="toggle_config_active"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-power-off">
+                                <field name="config_active" widget="boolean_toggle"/>
+                            </button>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="model_id" options="{'no_create': True}"/>
+                                <field name="model_name" readonly="1"/>
+                                <field name="age" string="Years"/>
+                                <field name="age_months"/>
+                                <field name="age_days"/>
+                            </group>
+                            <group>
+                                <field name="archive_record" widget="boolean_toggle"/>
+                                <field name="last_run" readonly="1"/>
+                                <field name="last_processed_count" readonly="1"/>
+                            </group>
+                        </group>
+                        <group string="Fields to Clear">
+                            <field name="field_ids"
+                                   widget="many2many_tags"
+                                   domain="[('model_id', '=', model_id), ('name', 'not in', ['id', 'display_name', 'create_uid', 'create_date', 'write_uid', 'write_date', 'active']), ('required', '=', False), ('readonly', '=', False), ('ttype', 'in', ['char', 'text', 'html', 'integer', 'float', 'monetary', 'boolean', 'date', 'datetime', 'selection', 'many2one', 'binary'])]"
+                                   options="{'no_create': True}"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_ars_data_retention" model="ir.actions.act_window">
+            <field name="name">Data Retention</field>
+            <field name="res_model">ars.data.retention</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <menuitem id="menu_ars_data_retention"
+                  name="Data Retention"
+                  parent="base.menu_custom"
+                  action="action_ars_data_retention"
+                  sequence="100"/>
+    </data>
+</odoo>

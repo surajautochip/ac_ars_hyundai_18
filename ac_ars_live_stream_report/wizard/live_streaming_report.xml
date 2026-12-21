@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="live_stream_report_wizard_form" model="ir.ui.view">
+        <field name="name">live.stream.report.report.form</field>
+        <field name="model">live.stream.report</field>
+        <field name="arch" type="xml">
+            <form string="Live Stream Report">
+                <sheet>
+                    <h3 style="color: #002C5F; font-weight: 600; margin-bottom: 20px;">
+                        Hyundai Motor India &#8211; Live Streaming Report
+                    </h3>
+
+                    <!-- Period Selection: 2 clean columns matching reference -->
+                    <group>
+                        <group>
+                            <field name="period_type" string="Period Type"/>
+                            <field name="year" string="Year" invisible="period_type == 'date'"/>
+                        </group>
+                        <group>
+                            <field name="month" string="Month" invisible="period_type != 'month'"/>
+                            <field name="quarter" string="Quarter" invisible="period_type != 'quarter'"/>
+                        </group>
+                    </group>
+
+                    <!-- Custom Date Range -->
+                    <group invisible="period_type != 'date'">
+                        <group>
+                            <field name="from_date" string="From Date"/>
+                        </group>
+                        <group>
+                            <field name="to_date" string="To Date"/>
+                        </group>
+                    </group>
+
+                    <!-- Report Details Header (green as in reference) -->
+                    <div class="mt-4 mb-2">
+                        <h4 style="color: #2e7d32; font-weight: bold; font-size: 16px;">Report Details</h4>
+                    </div>
+
+                    <!-- User and Dealer Count: 2 clean columns matching reference -->
+                    <group>
+                        <group>
+                            <field name="user_id" string="User" readonly="1"/>
+                        </group>
+                        <group>
+                            <label for="dealer_count" string="Total Dealer Rollout Completed Total Number of Dealership"/>
+                            <div>
+                                <field name="dealer_count" readonly="1"/>
+                            </div>
+                        </group>
+                    </group>
+                </sheet>
+
+                <footer>
+                    <button name="action_export_excel"
+                            string="Export Excel"
+                            type="object"
+                            class="btn-primary"/>
+                    <button string="Cancel"
+                            special="cancel"
+                            class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="live_stream_report_wizard_action" model="ir.actions.act_window">
+        <field name="name">Live Stream Report</field>
+        <field name="res_model">live.stream.report</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="live_stream_report_wizard_form"/>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="live_stream_report_menu"
+              parent="ac_ars_cc_camera.ac_ars_live_streaming_reports_menu"
+              sequence="5"
+              action="live_stream_report_wizard_action"
+              groups="ac_ars_cc_camera.live_stream_group_super"/>
+</odoo>

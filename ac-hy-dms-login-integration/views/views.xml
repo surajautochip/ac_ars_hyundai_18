@@ -1,0 +1,7 @@
+<odoo>
+  <data>
+
+
+        <!-- Root application menu filtering is dynamically handled by ir.ui.menu model inheritance -->
+  </data>
+</odoo>

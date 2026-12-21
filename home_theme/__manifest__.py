@@ -1,0 +1,65 @@
+{
+    'name': 'Home Screen Theme',
+    'version': '18.0.1.3.0',
+    'category': 'Themes/Backend',
+    'summary': '',
+    'description': '',
+    'author':'Autochip India PVT LTD',
+    'license': 'LGPL-3',
+    'depends': ['web', 'base'],
+    'data': [
+        'security/ir.model.access.csv',
+        'views/webclient_templates.xml',
+        'views/home_screen_views.xml',
+        'views/res_config_settings_views.xml',
+    ],
+    'assets': {
+        'web._assets_primary_variables': [
+            ('prepend', 'home_theme/static/src/scss/colors.scss'),
+            (
+                'before', 
+                'home_theme/static/src/scss/colors.scss', 
+                'home_theme/static/src/scss/colors_light.scss'
+            ),
+        ],
+        'web.assets_web_dark': [
+            (
+                'after',
+                'home_theme/static/src/scss/colors.scss',
+                'home_theme/static/src/scss/colors_dark.scss'
+            ),
+            'home_theme/static/src/scss/dark_overrides.scss',
+        ],
+        'web.assets_backend': [
+            'home_theme/static/src/scss/home_screen_colors.scss',
+            'home_theme/static/src/scss/home_screen.scss',
+            'home_theme/static/src/scss/color_field.scss',
+            'home_theme/static/src/scss/color_settings.scss',
+            'home_theme/static/src/xml/navbar.xml',
+            'home_theme/static/src/xml/home_screen.xml',
+            'home_theme/static/src/xml/color_field.xml',
+            'home_theme/static/src/xml/color_scheme_menu.xml',
+            'home_theme/static/src/js/home_menu_service.js',
+            'home_theme/static/src/js/navbar_patch.js',
+            'home_theme/static/src/js/webclient_patch.js',
+            'home_theme/static/src/js/home_screen.js',
+            'home_theme/static/src/js/color_field.js',
+            'home_theme/static/src/js/color_scheme_service.js',
+            'home_theme/static/src/js/color_scheme_menu.js',
+        ],
+    },
+    'images': [
+        'static/description/banner.png',
+        'static/description/theme_screenshot.png',
+        'static/description/screenshot_dark.png',
+        'static/description/screenshot_dark_home.png',
+        'static/description/screenshot_dark_colors.png',
+        'static/description/screenshot_wallpapers_light.png',
+        'static/description/screenshot_1_screenshot.png',
+        'static/description/screenshot_2.png',
+    ],
+    'installable': True,
+    'application': False,
+    'auto_install': False,
+    'uninstall_hook': '_uninstall_cleanup',
+}
