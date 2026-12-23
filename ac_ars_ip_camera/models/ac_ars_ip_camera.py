@@ -10,6 +10,15 @@ import base64
 from Crypto.Cipher import AES
 from odoo.tools import config
 
+try:
+    from odoo.addons.ars_cryptograph.models.models import _decrypt as _fernet_decrypt, _is_encrypted as _is_fernet_encrypted
+except ImportError:
+    def _is_fernet_encrypted(value):
+        return False
+
+    def _fernet_decrypt(value):
+        return value
+
 _logger = logging.getLogger(__name__)
 
 SECRET_KEY = (config.get('secret_key') or 'default_secret_key_32_bytes_long!').encode() if isinstance(config.get('secret_key') or 'default_secret_key_32_bytes_long!', str) else (config.get('secret_key') or b'default_secret_key_32_bytes_long!')
@@ -137,6 +146,8 @@ class AcArsIpCamera(models.Model):
     def _decrypt_password(self, enc_password):
         if not enc_password:
             return enc_password
+        if _is_fernet_encrypted(enc_password):
+            return _fernet_decrypt(enc_password)
         for key in [SECRET_KEY, b'0123456789abcdef0123456789abcdef', b'default_secret_key_32_bytes_long!']:
             try:
                 data = base64.b64decode(enc_password)
