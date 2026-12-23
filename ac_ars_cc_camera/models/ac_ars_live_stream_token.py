@@ -309,9 +309,9 @@ class AcArsLiveStreamToken(models.Model):
                     _logger.warning("Ping failed for running camera %s: %s", cam.id, ping_e)
                     continue
 
-            cam_ip = _decrypt(cam.name) if cam.name and _is_encrypted(cam.name) else cam.name
-            cam_uname = _decrypt(cam.user_name) if cam.user_name and _is_encrypted(cam.user_name) else cam.user_name
-            cam_pwd = _decrypt(cam.password) if cam.password and _is_encrypted(cam.password) else cam.password
+            cam_ip = cam._decrypt_password(cam.name)
+            cam_uname = cam._decrypt_password(cam.user_name)
+            cam_pwd = cam._decrypt_password(cam.password)
             URL = (
                 f"http://{cam.server_location}/start?ip={cam_ip}&port={cam.http_port}"
                 f"&uname={cam_uname}&pwd={cam_pwd}&path={cam.dir_name}"
@@ -594,9 +594,9 @@ class AcArsPlannerCalendarEvent(models.Model):
         querystring['bay_name'] = bay_obj.name
         for ip in bay_obj.ip_address:
             val = val + 1
-            querystring['username' + str(val)] = ip.user_name
-            querystring['password' + str(val)] = ip.password
-            querystring['ip' + str(val)] = ip.name
+            querystring['username' + str(val)] = ip._decrypt_password(ip.user_name)
+            querystring['password' + str(val)] = ip._decrypt_password(ip.password)
+            querystring['ip' + str(val)] = ip._decrypt_password(ip.name)
         try:
             url = f"{self._get_php_camera_base_url()}/index.php/geturl"
             response = requests.request("POST", url, params=querystring, timeout=5)

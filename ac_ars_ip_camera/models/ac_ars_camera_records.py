@@ -8,15 +8,6 @@ from odoo.tools import DEFAULT_SERVER_DATETIME_FORMAT
 
 _logger = logging.getLogger(__name__)
 
-try:
-    from odoo.addons.ars_cryptograph.models.models import _decrypt, _is_encrypted
-except ImportError:
-    def _is_encrypted(value):
-        return False
-
-    def _decrypt(value):
-        return value
-
 class AcArsCameraRecords(models.Model):
     _name = 'ac.ars.camera.records'
     _inherit = 'mail.thread'
@@ -75,9 +66,9 @@ class AcArsCameraRecords(models.Model):
         # We handle this via requests in modern Odoo. 
         # In a fully modular ecosystem, resource.name logic might need an interface.
         cam = self.camera_id
-        cam_ip = _decrypt(cam.name) if cam.name and _is_encrypted(cam.name) else cam.name
-        cam_uname = _decrypt(cam.user_name) if cam.user_name and _is_encrypted(cam.user_name) else cam.user_name
-        cam_pwd = _decrypt(cam.password) if cam.password and _is_encrypted(cam.password) else cam.password
+        cam_ip = cam._decrypt_password(cam.name) if cam else False
+        cam_uname = cam._decrypt_password(cam.user_name) if cam else False
+        cam_pwd = cam._decrypt_password(cam.password) if cam else False
         URL = f"http://{cam.server_location}/start?ip={cam_ip}&port={cam.http_port}&uname={cam_uname}&pwd={cam_pwd}&path={cam.dir_name}&name={cam.record_stream_file}"
         try:
             if self.camera_id.get_rtsp_url() and self.camera_id.rtsp_status == 'online':
