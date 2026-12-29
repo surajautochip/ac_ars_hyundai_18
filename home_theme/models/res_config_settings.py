@@ -185,6 +185,15 @@ class ResConfigSettings(models.TransientModel):
     # CRUD
     # ----------------------------------------------------------
 
+    @api.model
+    def _get_view(self, view_id=None, view_type='form', **options):
+        """Allow saving Settings (e.g. Home Screen Theme) for companies with no default working calendar."""
+        arch, view = super()._get_view(view_id=view_id, view_type=view_type, **options)
+        if view_type == 'form':
+            for node in arch.xpath("//field[@name='resource_calendar_id' and @required]"):
+                node.attrib.pop('required', None)
+        return arch, view
+
     def get_values(self):
         res = super().get_values()
         res = self._set_light_color_values(res)
