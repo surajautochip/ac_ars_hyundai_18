@@ -278,14 +278,39 @@ class AcArsLiveStreamToken(models.Model):
 
         return res
 
+    def _is_hls_stream_live(self, cam):
+        if not (cam and cam.server_location and cam.dir_name and self.resource and self.resource.name and cam.record_stream_file):
+            return False
+        raw_srv = str(cam.server_location).strip().rstrip('/')
+        base_url = raw_srv if raw_srv.startswith(('http://', 'https://')) else f"http://{raw_srv}"
+        if '/streams' not in base_url:
+            base_url = f"{base_url}/streams"
+        m3u8_url = f"{base_url}/{cam.dir_name}/{self.resource.name}/{cam.record_stream_file}.m3u8"
+        try:
+            resp = requests.get(m3u8_url, timeout=2)
+            if resp.status_code != 200 or '#EXTM3U' not in resp.text:
+                return False
+            last_mod = resp.headers.get('Last-Modified')
+            if last_mod:
+                from email.utils import parsedate_to_datetime
+                mod_dt = parsedate_to_datetime(last_mod)
+                now_dt = datetime.now(mod_dt.tzinfo) if mod_dt.tzinfo else datetime.utcnow()
+                if (now_dt - mod_dt).total_seconds() > 30:
+                    return False
+            return True
+        except Exception:
+            return False
+
     def ac_ars_live_streaming_camera_start(self):
         _logger.info("Executing ac_ars_live_streaming_camera_start...")
         global camera_record
         res, cameras = {}, []
         if self.camera_rec_ids and self.status != 'hold':
-            for cam in self.camera_rec_ids:
-                if cam.status == 'exception':
-                    cameras.extend(cam.camera_id)
+            for cam_rec in self.camera_rec_ids:
+                cam_obj = cam_rec.camera_id
+                if cam_rec.status == 'exception' or not self._is_hls_stream_live(cam_obj):
+                    if cam_obj and cam_obj not in cameras:
+                        cameras.extend(cam_obj)
             if not cameras:
                 res.update({'status': True,
                             'message': 'Cameras are started'})
@@ -295,6 +320,7 @@ class AcArsLiveStreamToken(models.Model):
             cam_pid = getattr(cam, 'camera_pid', 0)
             is_running = getattr(cam, 'is_running', False)
             if cam_pid and is_running:
+                ping_ok = False
                 try:
                     ping_url = f"http://{cam.server_location}/ping?pid={cam_pid}"
                     ping_params = {
@@ -303,11 +329,19 @@ class AcArsLiveStreamToken(models.Model):
                     }
                     response = requests.get(url=ping_url, params=ping_params, timeout=5)
                     _logger.info("Ping response from camera %s: %s", ping_url, response.status_code)
-                    res.update({'status': True})
-                    continue
+                    ping_ok = (response.status_code == 200)
                 except Exception as ping_e:
                     _logger.warning("Ping failed for running camera %s: %s", cam.id, ping_e)
+                if ping_ok and self._is_hls_stream_live(cam):
+                    res.update({'status': True})
                     continue
+                cam_reset = {}
+                if hasattr(cam, 'camera_pid'):
+                    cam_reset['camera_pid'] = 0
+                if hasattr(cam, 'is_running'):
+                    cam_reset['is_running'] = False
+                if cam_reset:
+                    cam.sudo().write(cam_reset)
 
             cam_ip = cam._decrypt_password(cam.name)
             cam_uname = cam._decrypt_password(cam.user_name)
@@ -447,14 +481,15 @@ class AcArsLiveStreamToken(models.Model):
 
     def ac_ars_live_streaming_resume(self):
         _logger.info("Executing ac_ars_live_streaming_resume...")
-        self.status = 'live'
+        self.ac_ars_live_streaming_camera_start()
+        if self.status != 'live':
+            self.status = 'live'
         if self.dms_ro_number and self.dms_ro_number.state != 'live':
             try:
                 self.dms_ro_number.with_context(skip_token_pause=True).write({'state': 'live'})
                 self.env['bus.bus']._sendone('ac_ars_live_stream_channel', 'stream_updated', {'id': self.dms_ro_number.id})
             except Exception as e:
                 _logger.error("Error updating dms_ro_number state to live: %s", e)
-        self.ac_ars_live_streaming_camera_start()
         self.calendar_event_resume()
         return True
 
